@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Going Home — Countdown & Milestones</title>
+    
+    <!-- Google Fonts: Poppins & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F8F4EC',
+                            200: '#EFE8D8',
+                            300: '#E2D6BE',
+                        },
+                        charcoal: {
+                            800: '#242320',
+                            900: '#181715',
+                            950: '#11100E',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(45, 38, 28, 0.08)',
+                        'soft-dark': '0 10px 40px -10px rgba(0, 0, 0, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom subtle utilities for smooth number transitions & glassmorphism */
+        body {
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Smooth modal animation */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-stone-800 dark:bg-charcoal-950 dark:text-stone-100 min-h-screen flex flex-col selection:bg-amber-200 dark:selection:bg-amber-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 dark:bg-amber-400/15 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <span class="font-display font-semibold text-lg tracking-tight block leading-none">Homeward</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400">Every second brings you closer</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Add New Countdown Button -->
+            <button onclick="openModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 font-medium text-sm transition-all shadow-sm active:scale-95">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Countdown</span>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 dark:bg-charcoal-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors border border-stone-200/70 dark:border-stone-700/70">
+                <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 space-y-10">
+
+        <!-- HERO SECTION: Primary Pinned Countdown -->
+        <section id="hero-section" class="relative rounded-3xl bg-white/80 dark:bg-charcoal-900/90 border border-stone-200/80 dark:border-stone-800 shadow-soft dark:shadow-soft-dark p-6 sm:p-10 glass-card overflow-hidden">
+            <!-- Subtle decorative ambient glow -->
+            <div id="hero-glow" class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-400/15 dark:bg-amber-500/10 blur-3xl transition-colors duration-500"></div>
+
+            <!-- Hero Header & Actions -->
+            <div class="relative flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300" id="hero-badge">
+                        <span id="hero-emoji">🏡</span>
+                        <span>Primary Countdown</span>
+                    </div>
+                    <h1 id="hero-title" class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-white">
+                        Going Home for Holiday
+                    </h1>
+                    <p class="text-sm sm:text-base text-stone-500 dark:text-stone-400 flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4 opacity-75"></i>
+                        <span id="hero-target-date">Target Date: June 4, 2027</span>
+                    </p>
+                </div>
+
+                <!-- Edit Hero Button -->
+                <div class="flex items-center gap-2 self-start">
+                    <button onclick="editCurrentHero()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-cream-100 hover:bg-cream-200 dark:bg-charcoal-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700 transition-colors">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Edit Goal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Timer Grid -->
+            <div class="relative grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 mb-8">
+                <!-- Months -->
+                <div class="rounded-2xl bg-cream-50 dark:bg-charcoal-800/80 border border-stone-200/60 dark:border-stone-700/60 p-4 text-center">
+                    <div id="hero-months" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-stone-900 dark:text-white">00</div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400 mt-1">Months</div>
+                </div>
+                <!-- Days -->
+                <div class="rounded-2xl bg-cream-50 dark:bg-charcoal-800/80 border border-stone-200/60 dark:border-stone-700/60 p-4 text-center">
+                    <div id="hero-days" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-stone-900 dark:text-white">00</div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400 mt-1">Days</div>
+                </div>
+                <!-- Hours -->
+                <div class="rounded-2xl bg-cream-50 dark:bg-charcoal-800/80 border border-stone-200/60 dark:border-stone-700/60 p-4 text-center">
+                    <div id="hero-hours" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-stone-900 dark:text-white">00</div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400 mt-1">Hours</div>
+                </div>
+                <!-- Minutes -->
+                <div class="rounded-2xl bg-cream-50 dark:bg-charcoal-800/80 border border-stone-200/60 dark:border-stone-700/60 p-4 text-center">
+                    <div id="hero-minutes" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-stone-900 dark:text-white">00</div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400 mt-1">Minutes</div>
+                </div>
+                <!-- Seconds -->
+                <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream-50 dark:bg-charcoal-800/80 border border-stone-200/60 dark:border-stone-700/60 p-4 text-center">
+                    <div id="hero-seconds" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-amber-600 dark:text-amber-400">00</div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400 mt-1">Seconds</div>
+                </div>
+            </div>
+
+            <!-- Total Days Pill & Progress Bar Section -->
+            <div class="relative space-y-3 pt-2 border-t border-stone-200/60 dark:border-stone-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div class="flex items-center gap-2 font-medium text-stone-700 dark:text-stone-200">
+                        <span id="hero-total-days" class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold tabular-nums">182 days total left</span>
+                        <span id="hero-milestone-msg" class="text-stone-500 dark:text-stone-400 text-xs sm:text-sm">Your journey home has begun!</span>
+                    </div>
+                    <span id="hero-progress-percent" class="font-display font-semibold text-stone-700 dark:text-stone-300 tabular-nums">0.0%</span>
+                </div>
+
+                <!-- Progress Track -->
+                <div class="w-full h-3 rounded-full bg-cream-200/80 dark:bg-charcoal-800 overflow-hidden p-0.5">
+                    <div id="hero-progress-bar" class="h-full rounded-full bg-amber-500 transition-all duration-700 ease-out" style="width: 2%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECONDARY COUNTDOWNS SECTION -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-semibold text-stone-900 dark:text-white">Other Milestones & Countdowns</h2>
+                    <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400">Pin any countdown to make it your main focus, or add new reminders.</p>
+                </div>
+                <span id="secondary-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-cream-200/70 dark:bg-charcoal-800 text-stone-600 dark:text-stone-300">0 saved</span>
+            </div>
+
+            <!-- Grid of Secondary Countdowns -->
+            <div id="secondary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Cards injected dynamically via JS -->
+            </div>
+
+            <!-- Empty State for Secondary Countdowns -->
+            <div id="empty-secondary" class="hidden rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-8 text-center bg-white/40 dark:bg-charcoal-900/40">
+                <div class="w-12 h-12 rounded-2xl bg-cream-100 dark:bg-charcoal-800 flex items-center justify-center mx-auto mb-3 text-stone-500 dark:text-stone-400">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-medium text-stone-800 dark:text-stone-200 mb-1">No extra countdowns yet</h3>
+                <p class="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto mb-4">Want to count down to booking your flight, packing your bags, or another special occasion?</p>
+                <button onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream-200/80 hover:bg-cream-200 dark:bg-charcoal-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-sm font-medium transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Create Another Countdown</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-stone-400 dark:text-stone-500">
+        Your countdowns are saved automatically on this device. Safe travels home!
+    </footer>
+
+    <!-- ADD / EDIT COUNTDOWN MODAL -->
+    <div id="countdown-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-6 sm:p-7 modal-animate">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="modal-heading" class="font-display text-xl font-semibold text-stone-900 dark:text-white">New Countdown</h3>
+                <button onclick="closeModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-cream-100 dark:hover:bg-charcoal-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="countdown-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="edit-id" value="">
+
+                <!-- Title & Emoji Row -->
+                <div class="grid grid-cols-4 gap-3">
+                    <div class="col-span-1">
+                        <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">Icon</label>
+                        <select id="input-emoji" class="w-full h-11 rounded-xl bg-cream-50 dark:bg-charcoal-800 border border-stone-200 dark:border-stone-700 px-2.5 text-center text-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="🏡">🏡</option>
+                            <option value="✈️">✈️</option>
+                            <option value="🧳">🧳</option>
+                            <option value="🎉">🎉</option>
+                            <option value="🌴">🌴</option>
+                            <option value="❤️">❤️</option>
+                            <option value="🎓">🎓</option>
+                            <option value="🎂">🎂</option>
+                        </select>
+                    </div>
+                    <div class="col-span-3">
+                        <label for="input-title" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">Event Title</label>
+                        <input type="text" id="input-title" required maxlength="45" placeholder="e.g., Book Flight Tickets" class="w-full h-11 rounded-xl bg-cream-50 dark:bg-charcoal-800 border border-stone-200 dark:border-stone-700 px-3.5 text-sm text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- Target Date & Time -->
+                <div>
+                    <label for="input-date" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">Target Date & Time</label>
+                    <input type="datetime-local" id="input-date" required class="w-full h-11 rounded-xl bg-cream-50 dark:bg-charcoal-800 border border-stone-200 dark:border-stone-700 px-3.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Accent Color Picker -->
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-2">Accent Color</label>
+                    <div class="flex items-center gap-3" id="color-picker-group">
+                        <button type="button" data-color="amber" onclick="selectColor('amber')" class="color-swatch w-8 h-8 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-amber-500 dark:ring-offset-charcoal-900 transition-transform scale-110"></button>
+                        <button type="button" data-color="emerald" onclick="selectColor('emerald')" class="color-swatch w-8 h-8 rounded-full bg-emerald-500 opacity-75 hover:opacity-100 transition-transform"></button>
+                        <button type="button" data-color="sky" onclick="selectColor('sky')" class="color-swatch w-8 h-8 rounded-full bg-sky-500 opacity-75 hover:opacity-100 transition-transform"></button>
+                        <button type="button" data-color="rose" onclick="selectColor('rose')" class="color-swatch w-8 h-8 rounded-full bg-rose-500 opacity-75 hover:opacity-100 transition-transform"></button>
+                        <button type="button" data-color="violet" onclick="selectColor('violet')" class="color-swatch w-8 h-8 rounded-full bg-violet-500 opacity-75 hover:opacity-100 transition-transform"></button>
+                    </div>
+                    <input type="hidden" id="input-color" value="amber">
+                </div>
+
+                <!-- Pin to Top Option -->
+                <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                    <input type="checkbox" id="input-pin" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 border-stone-300 dark:border-stone-700 bg-cream-50 dark:bg-charcoal-800">
+                    <span class="text-sm text-stone-700 dark:text-stone-300">Set as Main Hero Countdown</span>
+                </label>
+
+                <!-- Form Error Message Box (No alert() used) -->
+                <div id="form-error" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-400"></div>
+
+                <!-- Submit Actions -->
+                <div class="flex items-center justify-end gap-2.5 pt-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-cream-100 dark:hover:bg-charcoal-800 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 font-medium text-sm shadow-sm transition-all active:scale-95">
+                        Save Countdown
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium shadow-xl transition-all">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-message">Saved!</span>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * Color Theme Definitions for Tailwind dynamic styling
+         */
+        const COLOR_STYLES = {
+            amber: {
+                badge: 'bg-amber-500/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+                bar: 'bg-amber-500',
+                seconds: 'text-amber-600 dark:text-amber-400',
+                glow: 'bg-amber-400/15 dark:bg-amber-500/10',
+                pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+            },
+            emerald: {
+                badge: 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
+                bar: 'bg-emerald-500',
+                seconds: 'text-emerald-600 dark:text-emerald-400',
+                glow: 'bg-emerald-400/15 dark:bg-emerald-500/10',
+                pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            },
+            sky: {
+                badge: 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300',
+                bar: 'bg-sky-500',
+                seconds: 'text-sky-600 dark:text-sky-400',
+                glow: 'bg-sky-400/15 dark:bg-sky-500/10',
+                pill: 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+            },
+            rose: {
+                badge: 'bg-rose-500/10 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300',
+                bar: 'bg-rose-500',
+                seconds: 'text-rose-600 dark:text-rose-400',
+                glow: 'bg-rose-400/15 dark:bg-rose-500/10',
+                pill: 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+            },
+            violet: {
+                badge: 'bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300',
+                bar: 'bg-violet-500',
+                seconds: 'text-violet-600 dark:text-violet-400',
+                glow: 'bg-violet-400/15 dark:bg-violet-500/10',
+                pill: 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
+            }
+        };
+
+        const STORAGE_KEY = 'homeward_countdowns_v1';
+        const THEME_KEY = 'homeward_theme_v1';
+
+        let countdowns = [];
+        let deleteConfirmId = null;
+
+        /**
+         * Initialize Default Data:
+         * Sets primary countdown to exactly 6 months from today (Dec 4, 2026 -> June 4, 2027)
+         */
+        function getDefaultCountdowns() {
+            const now = new Date();
+            // Create target date 6 months from current date at 09:00 AM local time
+            const sixMonthsLater = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate(), 9, 0, 0);
+
+            return [
+                {
+                    id: 'primary-home-trip',
+                    title: 'Going Home for Holiday',
+                    emoji: '🏡',
+                    targetDate: sixMonthsLater.toISOString(),
+                    createdAt: now.toISOString(),
+                    color: 'amber',
+                    isPrimary: true
+                }
+            ];
+        }
+
+        /**
+         * Load state from localStorage safely
+         */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        countdowns = parsed;
+                        // Ensure at least one is primary
+                        if (!countdowns.some(c => c.isPrimary)) {
+                            countdowns[0].isPrimary = true;
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to parse saved countdowns:', e);
+            }
+            countdowns = getDefaultCountdowns();
+            saveState();
+        }
+
+        /**
+         * Save state to localStorage
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(countdowns));
+            } catch (e) {
+                console.error('Failed to save countdowns:', e);
+            }
+        }
+
+        /**
+         * Theme Management
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+
+        /**
+         * Calculate calendar-accurate months, days, hours, minutes, seconds remaining
+         */
+        function calculateTimeRemaining(targetIso, createdIso) {
+            const now = new Date();
+            const target = new Date(targetIso);
+            const created = new Date(createdIso);
+
+            const totalMs = target.getTime() - now.getTime();
+            const fullDurationMs = Math.max(1, target.getTime() - created.getTime());
+            const elapsedMs = Math.max(0, now.getTime() - created.getTime());
+
+            // Calculate progress percentage (clamped between 0 and 100)
+            let progress = (elapsedMs / fullDurationMs) * 100;
+            progress = Math.min(100, Math.max(0, progress));
+
+            if (totalMs <= 0) {
+                return {
+                    completed: true,
+                    months: 0,
+                    days: 0,
+                    hours: 0,
+                    minutes: 0,
+                    seconds: 0,
+                    totalDays: 0,
+                    progress: 100
+                };
+            }
+
+            const totalDays = Math.ceil(totalMs / (1000 * 60 * 60 * 24));
+
+            // Calendar-aware months & remaining days calculation
+            let months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+            let tempDate = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+
+            if (tempDate > target) {
+                months--;
+                tempDate = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+            }
+
+            const remainderMs = Math.max(0, target.getTime() - tempDate.getTime());
+            const days = Math.floor(remainderMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((remainderMs / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((remainderMs / 1000 / 60) % 60);
+            const seconds = Math.floor((remainderMs / 1000) % 60);
+
+            return {
+                completed: false,
+                months: Math.max(0, months),
+                days,
+                hours,
+                minutes,
+                seconds,
+                totalDays,
+                progress
+            };
+        }
+
+        /**
+         * Generate an encouraging milestone message based on progress & remaining days
+         */
+        function getMilestoneMessage(timeObj) {
+            if (timeObj.completed) {
+                return "🎉 Today is the day! Welcome home!";
+            }
+            if (timeObj.totalDays <= 1) {
+                return "✨ Less than 24 hours to go! Safe travels!";
+            }
+            if (timeObj.totalDays <= 7) {
+                return "🧳 Final week! Time to start packing your bags.";
+            }
+            if (timeObj.totalDays <= 30) {
+                return "🌟 Under a month left! The countdown is getting real.";
+            }
+            if (timeObj.progress >= 50) {
+                return "🚀 Over halfway there! You're closer than when you started.";
+            }
+            if (timeObj.progress >= 25) {
+                return "🌱 A quarter of the wait is behind you. Keep going!";
+            }
+            return "💛 Every single day brings you one step closer to home.";
+        }
+
+        /**
+         * Pad numbers with leading zero (e.g., 5 -> "05")
+         */
+        function pad(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        /**
+         * Format ISO string into readable date
+         */
+        function formatReadableDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString(undefined, {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        /**
+         * Update the Hero Countdown UI every second
+         */
+        function renderHero() {
+            const hero = countdowns.find(c => c.isPrimary) || countdowns[0];
+            if (!hero) return;
+
+            const style = COLOR_STYLES[hero.color] || COLOR_STYLES.amber;
+            const time = calculateTimeRemaining(hero.targetDate, hero.createdAt);
+
+            document.getElementById('hero-emoji').textContent = hero.emoji || '🏡';
+            document.getElementById('hero-title').textContent = hero.title;
+            document.getElementById('hero-target-date').textContent = `Target: ${formatReadableDate(hero.targetDate)}`;
+
+            // Update dynamic accent classes
+            document.getElementById('hero-badge').className = `inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${style.badge}`;
+            document.getElementById('hero-glow').className = `pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl transition-colors duration-500 ${style.glow}`;
+            document.getElementById('hero-seconds').className = `font-display text-3xl sm:text-4xl font-bold tabular-nums ${style.seconds}`;
+            document.getElementById('hero-total-days').className = `px-2.5 py-0.5 rounded-lg font-semibold tabular-nums ${style.pill}`;
+            document.getElementById('hero-progress-bar').className = `h-full rounded-full transition-all duration-700 ease-out ${style.bar}`;
+
+            // Update Numbers
+            document.getElementById('hero-months').textContent = pad(time.months);
+            document.getElementById('hero-days').textContent = pad(time.days);
+            document.getElementById('hero-hours').textContent = pad(time.hours);
+            document.getElementById('hero-minutes').textContent = pad(time.minutes);
+            document.getElementById('hero-seconds').textContent = pad(time.seconds);
+
+            // Progress & Message
+            document.getElementById('hero-total-days').textContent = time.completed
+                ? 'Arrived!'
+                : `${time.totalDays} ${time.totalDays === 1 ? 'day' : 'days'} left`;
+            document.getElementById('hero-milestone-msg').textContent = getMilestoneMessage(time);
+            document.getElementById('hero-progress-percent').textContent = `${time.progress.toFixed(1)}%`;
+            // Ensure minimum visible sliver (2%) so user sees bar start immediately
+            document.getElementById('hero-progress-bar').style.width = `${Math.max(2, time.progress)}%`;
+        }
+
+        /**
+         * Render Secondary Countdowns List
+         */
+        function renderSecondaryList() {
+            const secondaryItems = countdowns.filter(c => !c.isPrimary);
+            const grid = document.getElementById('secondary-grid');
+            const emptyState = document.getElementById('empty-secondary');
+            const countBadge = document.getElementById('secondary-count-badge');
+
+            countBadge.textContent = `${secondaryItems.length} saved`;
+
+            if (secondaryItems.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = secondaryItems.map(item => {
+                const style = COLOR_STYLES[item.color] || COLOR_STYLES.amber;
+                const time = calculateTimeRemaining(item.targetDate, item.createdAt);
+                const isConfirmingDelete = deleteConfirmId === item.id;
+
+                return `
+                    <div class="rounded-2xl bg-white/80 dark:bg-charcoal-900/90 border border-stone-200/80 dark:border-stone-800 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl ${style.badge} flex items-center justify-center text-xl shrink-0">
+                                    ${item.emoji || '✨'}
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-semibold text-stone-900 dark:text-white leading-snug">${escapeHtml(item.title)}</h3>
+                                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">${formatReadableDate(item.targetDate)}</p>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex items-center gap-1">
+                                <button onclick="pinCountdown('${item.id}')" title="Pin as Main Countdown" class="p-2 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-cream-100 dark:hover:bg-charcoal-800 transition-colors">
+                                    <i data-lucide="pin" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openModal('${item.id}')" title="Edit Countdown" class="p-2 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-cream-100 dark:hover:bg-charcoal-800 transition-colors">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                ${isConfirmingDelete ? `
+                                    <button onclick="confirmDelete('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-medium hover:bg-rose-600 transition-colors">
+                                        Confirm
+                                    </button>
+                                ` : `
+                                    <button onclick="requestDelete('${item.id}')" title="Delete Countdown" class="p-2 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+
+                        <!-- Mini Live Ticker -->
+                        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-stone-100 dark:border-stone-800/80 text-center">
+                            <div class="rounded-xl bg-cream-50 dark:bg-charcoal-800/60 py-2 px-1">
+                                <div class="font-display font-bold text-base sm:text-lg tabular-nums text-stone-900 dark:text-white">${time.totalDays}</div>
+                                <div class="text-[10px] uppercase tracking-wider text-stone-500">Days</div>
+                            </div>
+                            <div class="rounded-xl bg-cream-50 dark:bg-charcoal-800/60 py-2 px-1">
+                                <div class="font-display font-bold text-base sm:text-lg tabular-nums text-stone-900 dark:text-white">${pad(time.hours)}</div>
+                                <div class="text-[10px] uppercase tracking-wider text-stone-500">Hrs</div>
+                            </div>
+                            <div class="rounded-xl bg-cream-50 dark:bg-charcoal-800/60 py-2 px-1">
+                                <div class="font-display font-bold text-base sm:text-lg tabular-nums text-stone-900 dark:text-white">${pad(time.minutes)}</div>
+                                <div class="text-[10px] uppercase tracking-wider text-stone-500">Min</div>
+                            </div>
+                            <div class="rounded-xl bg-cream-50 dark:bg-charcoal-800/60 py-2 px-1">
+                                <div class="font-display font-bold text-base sm:text-lg tabular-nums ${style.seconds}">${pad(time.seconds)}</div>
+                                <div class="text-[10px] uppercase tracking-wider text-stone-500">Sec</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Escape HTML to prevent XSS on custom titles
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * Pin a secondary countdown as the primary hero
+         */
+        function pinCountdown(id) {
+            countdowns = countdowns.map(c => ({
+                ...c,
+                isPrimary: c.id === id
+            }));
+            saveState();
+            renderAll();
+            showToast('Pinned as main countdown!');
+        }
+
+        /**
+         * Two-step inline delete confirmation (avoids native confirm())
+         */
+        function requestDelete(id) {
+            deleteConfirmId = id;
+            renderSecondaryList();
+            setTimeout(() => {
+                if (deleteConfirmId === id) {
+                    deleteConfirmId = null;
+                    renderSecondaryList();
+                }
+            }, 4000);
+        }
+
+        function confirmDelete(id) {
+            countdowns = countdowns.filter(c => c.id !== id);
+            deleteConfirmId = null;
+            saveState();
+            renderAll();
+            showToast('Countdown removed');
+        }
+
+        /**
+         * Modal Controls: Open for New or Edit
+         */
+        function openModal(editId = null) {
+            const modal = document.getElementById('countdown-modal');
+            const heading = document.getElementById('modal-heading');
+            const formError = document.getElementById('form-error');
+            formError.classList.add('hidden');
+
+            if (editId) {
+                const item = countdowns.find(c => c.id === editId);
+                if (!item) return;
+
+                heading.textContent = 'Edit Countdown';
+                document.getElementById('edit-id').value = item.id;
+                document.getElementById('input-title').value = item.title;
+                document.getElementById('input-emoji').value = item.emoji || '🏡';
+                document.getElementById('input-pin').checked = !!item.isPrimary;
+                selectColor(item.color || 'amber');
+
+                // Format ISO date for datetime-local input (YYYY-MM-DDTHH:mm)
+                const d = new Date(item.targetDate);
+                const tzOffset = d.getTimezoneOffset() * 60000;
+                const localISOTime = new Date(d.getTime() - tzOffset).toISOString().slice(0, 16);
+                document.getElementById('input-date').value = localISOTime;
+            } else {
+                heading.textContent = 'New Countdown';
+                document.getElementById('edit-id').value = '';
+                document.getElementById('input-title').value = '';
+                document.getElementById('input-emoji').value = '✈️';
+                document.getElementById('input-pin').checked = false;
+                selectColor('amber');
+
+                // Default new countdown date to 1 month from now
+                const nextMonth = new Date();
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+                nextMonth.setHours(9, 0, 0, 0);
+                const tzOffset = nextMonth.getTimezoneOffset() * 60000;
+                document.getElementById('input-date').value = new Date(nextMonth.getTime() - tzOffset).toISOString().slice(0, 16);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function editCurrentHero() {
+            const hero = countdowns.find(c => c.isPrimary) || countdowns[0];
+            if (hero) openModal(hero.id);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('countdown-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Color Swatch Selection in Modal
+         */
+        function selectColor(color) {
+            document.getElementById('input-color').value = color;
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                if (btn.dataset.color === color) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-charcoal-900', 'scale-110');
+                    btn.classList.remove('opacity-75');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'dark:ring-offset-charcoal-900', 'scale-110');
+                    btn.classList.add('opacity-75');
+                }
+            });
+        }
+
+        /**
+         * Handle Form Submission (Create or Update)
+         */
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const title = document.getElementById('input-title').value.trim();
+            const emoji = document.getElementById('input-emoji').value;
+            const dateVal = document.getElementById('input-date').value;
+            const color = document.getElementById('input-color').value;
+            const shouldPin = document.getElementById('input-pin').checked;
+            const formError = document.getElementById('form-error');
+
+            if (!title || !dateVal) {
+                formError.textContent = 'Please provide both a title and target date.';
+                formError.classList.remove('hidden');
+                return;
+            }
+
+            const targetDateObj = new Date(dateVal);
+            if (isNaN(targetDateObj.getTime())) {
+                formError.textContent = 'Please enter a valid date and time.';
+                formError.classList.remove('hidden');
+                return;
+            }
+
+            if (shouldPin) {
+                countdowns.forEach(c => c.isPrimary = false);
+            }
+
+            if (editId) {
+                const idx = countdowns.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    const existing = countdowns[idx];
+                    countdowns[idx] = {
+                        ...existing,
+                        title,
+                        emoji,
+                        targetDate: targetDateObj.toISOString(),
+                        color,
+                        isPrimary: shouldPin ? true : existing.isPrimary
+                    };
+                }
+                // Guarantee at least one primary exists
+                if (!countdowns.some(c => c.isPrimary) && countdowns.length > 0) {
+                    countdowns[0].isPrimary = true;
+                }
+                showToast('Countdown updated!');
+            } else {
+                const newItem = {
+                    id: 'cd-' + Date.now(),
+                    title,
+                    emoji,
+                    targetDate: targetDateObj.toISOString(),
+                    createdAt: new Date().toISOString(),
+                    color,
+                    isPrimary: shouldPin
+                };
+                countdowns.push(newItem);
+                showToast('New countdown added!');
+            }
+
+            saveState();
+            closeModal();
+            renderAll();
+        }
+
+        /**
+         * Show brief non-intrusive toast feedback
+         */
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        /**
+         * Render Full UI & Start 1-Second Ticker
+         */
+        function renderAll() {
+            renderHero();
+            renderSecondaryList();
+            lucide.createIcons();
+        }
+
+        // Close modal when clicking outside dialog card
+        document.getElementById('countdown-modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadState();
+            renderAll();
+
+            // Update timers every second
+            setInterval(() => {
+                renderHero();
+                renderSecondaryList();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
